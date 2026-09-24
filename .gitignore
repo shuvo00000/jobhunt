@@ -1,0 +1,15 @@
+# Secrets and credentials
+.env
+
+# Personal data: your real profile stays local
+profile.md
+
+# Local state and generated output
+jobs.db
+digests/
+cover_letters/
+run.log
+
+# Python
+__pycache__/
+.pytest_cache/

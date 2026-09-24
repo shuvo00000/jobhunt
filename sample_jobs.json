@@ -1,0 +1,62 @@
+[
+  {
+    "uid": "demo:001",
+    "source": "demo",
+    "title": "Graduate Software Engineer",
+    "company": "Northbank Technology",
+    "location": "London, EC2",
+    "url": "https://example.com/jobs/001",
+    "posted": "2026-09-10",
+    "description": "We are hiring graduates into our platform team. You will work in Python and TypeScript building internal tooling. No commercial experience required. Full training provided. We sponsor Skilled Worker visas for the right candidates."
+  },
+  {
+    "uid": "demo:002",
+    "source": "demo",
+    "title": "Senior Backend Engineer",
+    "company": "Vaultline",
+    "location": "London",
+    "url": "https://example.com/jobs/002",
+    "posted": "2026-09-10",
+    "description": "Seeking a senior engineer with 7+ years building distributed systems in Go."
+  },
+  {
+    "uid": "demo:003",
+    "source": "demo",
+    "title": "Junior Android Developer",
+    "company": "Mealwise",
+    "location": "Croydon",
+    "url": "https://example.com/jobs/003",
+    "posted": "2026-09-09",
+    "description": "Join a mobile team building a nutrition tracking app. Kotlin and Jetpack Compose, Firebase backend. University projects count."
+  },
+  {
+    "uid": "demo:004",
+    "source": "demo",
+    "title": "Embedded Software Engineer, Graduate",
+    "company": "Kestrel Automotive",
+    "location": "Reading",
+    "url": "https://example.com/jobs/004",
+    "posted": "2026-09-08",
+    "description": "Graduate role working on vehicle telematics and diagnostics. C and C++ on Linux targets, CAN bus and OBD-II. Candidates must hold or be eligible for SC cleared status."
+  },
+  {
+    "uid": "demo:005",
+    "source": "demo",
+    "title": "Software Developer, C# .NET",
+    "company": "Ridgeway Markets",
+    "location": "London, Canary Wharf",
+    "url": "https://example.com/jobs/005",
+    "posted": "2026-09-11",
+    "description": "Trading technology house hiring developers into a general pipeline. Our stack is C# and .NET. We care far more about raw problem solving than years on a CV, and we run a structured training programme for new joiners. Strong computer science fundamentals, data structures and algorithms, expected at interview."
+  },
+  {
+    "uid": "demo:006",
+    "source": "demo",
+    "title": "Graduate Data Engineer",
+    "company": "Halyard Analytics",
+    "location": "London, Shoreditch",
+    "url": "https://example.com/jobs/006",
+    "posted": "2026-09-11",
+    "description": "Graduate data engineering role working in Python and SQL on customer pipelines. Great training, friendly team, modern stack. Please note we are unable to sponsor visas for this position and candidates must have existing unrestricted right to work in the UK."
+  }
+]
