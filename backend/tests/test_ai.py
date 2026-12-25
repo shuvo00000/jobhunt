@@ -6,6 +6,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
 
+from backend.ai.job_review import not_yours
 from backend.tests.conftest import advert
 from backend.tests.test_api import UID
 from backend.tests.test_matching import save
@@ -85,13 +86,40 @@ def test_a_sentence_that_adds_a_claim_is_replaced(client, discover, model, sente
     assert review["gaps"][0]["advice"] == ""  # it only repeated the advert
 
 
-def test_a_skill_from_the_advert_is_not_credited_to_you(client, discover, model):
-    discover(advert(1, description="Experience with Python and Kubernetes.\nWe sponsor visas for the right people."))
-    save(client)
-    for sentence, kept in (("Your experience with Python and Kubernetes meets this need.", False), ("Your Python work in Shop API meets the need for Python and Kubernetes.", True)):
-        model.answer = json.dumps({**GOOD, "matches": [{"id": "M1", "text": sentence}]})
-        review = analyse(client, again=True).json()["ai_review"]
-        assert (review["strengths"][0]["point"] == sentence) is kept and review["unchecked"] == []
+ONLY_DOCKER = "Project: Trip Planner. Deployed with Docker."
+
+
+@pytest.mark.parametrize("sentence", [
+    "Your work is strong in Docker and AWS.",
+    "Your project shows that you can use Docker and AWS.",
+    "Your experience with Docker and AWS meets this need.",
+    "Your experience with Docker and AWS, as shown by Trip Planner, partially meets the requirement.",
+    "This meets the need, since you use Docker and AWS.",
+    "Trip Planner demonstrates Docker and AWS skills.",
+    "You deployed with Docker, and you know AWS.",
+    "Docker and AWS are among your strengths.",
+])
+def test_a_skill_that_only_the_advert_names_is_not_credited_to_you(sentence):
+    assert not_yours(sentence, ONLY_DOCKER) == {"AWS"}
+
+
+@pytest.mark.parametrize("sentence", [
+    "Your work in Trip Planner is strong in Docker.",
+    "Your Docker work meets the need for Docker and AWS.",
+    "Your use of Docker aligns with their requirement for Docker, AWS, or a similar tool.",
+])
+def test_the_need_may_name_skills_you_do_not_have(sentence):
+    assert not_yours(sentence, ONLY_DOCKER) == set()
+
+
+@pytest.mark.parametrize("sentence", ["Your work is strong in Docker and AWS.", "Your project shows that you can use Docker and AWS."])
+def test_such_a_sentence_never_reaches_the_page(client, discover, model, sentence):
+    discover(advert(1, description="Experience with Docker and AWS.\nWe sponsor visas for the right people."))
+    save(client)  # this profile has Docker and not AWS
+    model.answer = json.dumps({**GOOD, "matches": [{"id": "M1", "text": sentence}]})
+    review = analyse(client).json()["ai_review"]
+    assert review["strengths"][0]["point"] == "You have Docker." and review["replaced"] == 1
+    assert review["unchecked"] == []  # an offer of sponsorship is not for the person to judge
 
 
 def test_the_same_question_is_asked_once(client, discover, model):

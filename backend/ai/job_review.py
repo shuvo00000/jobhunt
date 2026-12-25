@@ -187,8 +187,10 @@ def review(session: Session, job: Job, matcher: Matcher, provider: Provider, aga
 
 PARROT = re.compile(r"^they want|\bfact:|\bthe candidate\b", re.I)
 # Small models sometimes write interview questions for the candidate instead.
-# "Your experience with Docker and AWS" claims both, even when only one is true.
-CLAIMED = re.compile(r"\b(?:your|you have|you've|you know|you used)\b[^.;]{0,90}?(?=,? (?:align|meet|match|show|help|partially|which|will|is|are|makes?|demonstrat|fit)|[.;]|$)", re.I)
+# Words after which a sentence is about what the employer wants, and no longer about the person.
+ABOUT_THE_NEED = re.compile(r"\b(?:meets?|matches|match|aligns?|fits?|satisf(?:y|ies)|address(?:es)?|answers?|requirements?|requires?|needs?|they (?:want|ask)|asks? for|asked for|looking for)\b", re.I)
+# Where a sentence turns back to the person: "..., since you use Docker".
+BACK_TO_YOU = re.compile(r"(?:[,;:.]\s*|\s)(?:(?:and|since|because|as|so|while|but)\s+)?(?=(?:you|your|you've)\b)", re.I)
 ASKED_OF_YOU = re.compile(r"\byour (?:experience|background|skills|thought process|approach)\b|\byou(?:'ve| have)? (?:had to|stay|worked|applied|used)\b", re.I)
 
 
@@ -196,6 +198,19 @@ def _repeats(advice: str, need: str) -> bool:
     """Advice that only says the requirement again is no advice."""
     said, asked = set(re.findall(r"\w+", advice.lower())), set(re.findall(r"\w+", need.lower()))
     return len(said) < 4 or len(said & asked) / len(said) > 0.8
+
+
+def not_yours(text: str, fact: str) -> set:
+    """Skills that a sentence credits to the person although the fact does not show them.
+
+    Every skill counts as a claim, unless it stands in the part about the employer's
+    need. "Your Docker work meets the need for Docker and AWS" is fine, and "Your
+    project shows that you can use Docker and AWS" is not.
+    """
+    claimed: set = set()
+    for part in BACK_TO_YOU.split(text):
+        claimed |= skills_in(ABOUT_THE_NEED.split(part)[0])
+    return claimed - skills_in(fact)
 
 
 def assemble(answer: Review, matches: dict, gaps: dict, unchecked: list) -> dict:
@@ -207,13 +222,10 @@ def assemble(answer: Review, matches: dict, gaps: dict, unchecked: list) -> dict
         numbers = set(re.findall(r"\d+", text)) - set(re.findall(r"\d+", source))
         return len(text) > 15 and not numbers and skills_in(text) <= skills_in(source) and not PARROT.search(text)
 
-    def claims_too_much(text: str, fact: str) -> bool:
-        return any(skills_in(claim[0]) - skills_in(fact) for claim in CLAIMED.finditer(text))
-
     strengths = []
     for key, point in matches.items():
         text = said.get(key, "")
-        if not usable(text, f"{point.need}\n{point.fact}") or claims_too_much(text, point.fact):
+        if not usable(text, f"{point.need}\n{point.fact}") or not_yours(text, point.fact):
             replaced += bool(text)
             text = point.plain
         strengths.append({"point": text, "advert_quote": point.need, "profile_quote": point.fact})
