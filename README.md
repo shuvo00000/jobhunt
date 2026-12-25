@@ -245,3 +245,7 @@ The end-to-end tests use the built interface, a temporary database, and the copy
 - A recruiter's own licence says nothing about the employer it is hiring for, so recruiters are flagged. The check is based on the company name, so it will miss some.
 - With scoring on, your `profile.md` and the advert text are sent to Anthropic. Without a key, nothing about you leaves your computer.
 - AI scores and drafts are suggestions. Check every claim in a draft before you send it.
+
+## How this was built
+
+I started this to find graduate jobs that sponsor visas, and I use it to test and improve the idea. Much of the code was written with Claude Code.
