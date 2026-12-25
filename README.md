@@ -248,4 +248,4 @@ The end-to-end tests use the built interface, a temporary database, and the copy
 
 ## How this was built
 
-I started this to find graduate jobs that sponsor visas, and I use it to test and improve the idea. Much of the code was written with Claude Code.
+I started this to find graduate jobs that sponsor visas. I tested it, found problems and decided what to change. Much of the code was written with Claude Code.
