@@ -85,6 +85,15 @@ def test_a_sentence_that_adds_a_claim_is_replaced(client, discover, model, sente
     assert review["gaps"][0]["advice"] == ""  # it only repeated the advert
 
 
+def test_a_skill_from_the_advert_is_not_credited_to_you(client, discover, model):
+    discover(advert(1, description="Experience with Python and Kubernetes.\nWe sponsor visas for the right people."))
+    save(client)
+    for sentence, kept in (("Your experience with Python and Kubernetes meets this need.", False), ("Your Python work in Shop API meets the need for Python and Kubernetes.", True)):
+        model.answer = json.dumps({**GOOD, "matches": [{"id": "M1", "text": sentence}]})
+        review = analyse(client, again=True).json()["ai_review"]
+        assert (review["strengths"][0]["point"] == sentence) is kept and review["unchecked"] == []
+
+
 def test_the_same_question_is_asked_once(client, discover, model):
     discover(advert(1, description=TEXT))
     save(client)

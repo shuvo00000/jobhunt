@@ -133,7 +133,7 @@ def _unchecked(job: Job, points: list) -> list:
     """Things the advert asks for that the rules cannot judge, such as "comfortable with ambiguity"."""
     used = {point.need for point in points}
     return [line for line in asked_lines(job.description or "") if line[:LINE_LIMIT] not in used and not skills_in(line) and len(line) < LINE_LIMIT
-            and not re.search(r"\b(?:apply|application|interview\w*|encourage|recruiter|salary|benefits|we value|we're looking|graduating)\b", line, re.I)][:5]
+            and not re.search(r"\b(?:apply|application|interview\w*|encourage|recruiter|salary|benefits|we value|we're looking|graduating|sponsor\w*|visas?)\b", line, re.I)][:5]
 
 
 def _question(job: Job, matcher: Matcher) -> tuple:
@@ -187,6 +187,8 @@ def review(session: Session, job: Job, matcher: Matcher, provider: Provider, aga
 
 PARROT = re.compile(r"^they want|\bfact:|\bthe candidate\b", re.I)
 # Small models sometimes write interview questions for the candidate instead.
+# "Your experience with Docker and AWS" claims both, even when only one is true.
+CLAIMED = re.compile(r"\b(?:your|you have|you've|you know|you used)\b[^.;]{0,90}?(?=,? (?:align|meet|match|show|help|partially|which|will|is|are|makes?|demonstrat|fit)|[.;]|$)", re.I)
 ASKED_OF_YOU = re.compile(r"\byour (?:experience|background|skills|thought process|approach)\b|\byou(?:'ve| have)? (?:had to|stay|worked|applied|used)\b", re.I)
 
 
@@ -205,10 +207,13 @@ def assemble(answer: Review, matches: dict, gaps: dict, unchecked: list) -> dict
         numbers = set(re.findall(r"\d+", text)) - set(re.findall(r"\d+", source))
         return len(text) > 15 and not numbers and skills_in(text) <= skills_in(source) and not PARROT.search(text)
 
+    def claims_too_much(text: str, fact: str) -> bool:
+        return any(skills_in(claim[0]) - skills_in(fact) for claim in CLAIMED.finditer(text))
+
     strengths = []
     for key, point in matches.items():
         text = said.get(key, "")
-        if not usable(text, f"{point.need}\n{point.fact}"):
+        if not usable(text, f"{point.need}\n{point.fact}") or claims_too_much(text, point.fact):
             replaced += bool(text)
             text = point.plain
         strengths.append({"point": text, "advert_quote": point.need, "profile_quote": point.fact})
