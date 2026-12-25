@@ -1,0 +1,148 @@
+import { expect, test } from '@playwright/test'
+
+test('track an application from an empty database to an interview', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: 'Welcome to JobHunt' })).toBeVisible()
+
+  await page.getByRole('link', { name: 'Type it in' }).click()
+  await page.getByLabel('Skills', { exact: true }).fill('Python, SQL,')
+  await page.getByLabel('Target job titles').fill('Graduate engineer')
+  await page.getByRole('button', { name: 'Add project' }).click()
+  await page.getByRole('textbox', { name: 'Name', exact: true }).first().fill('Shop API')
+  await page.getByLabel('What you built, and your part in it').fill('An API that runs in Docker')
+  await page.getByRole('button', { name: 'Save profile' }).click()
+  await expect(page.getByText('Match scores are up to date')).toBeVisible()
+
+  await page.getByRole('navigation').getByRole('link', { name: 'Applications' }).click()
+  await page.getByRole('button', { name: 'Add application' }).first().click()
+  await page.getByLabel('Job title').fill('Graduate Engineer')
+  await page.getByLabel('Employer', { exact: true }).fill('Example Ltd')
+  await page.getByLabel('Advert text').fill('Python, SQL, Docker and AWS. We sponsor visas.')
+  await page.getByRole('dialog').getByRole('button', { name: 'Add application' }).click()
+  await expect(page.getByRole('heading', { name: 'Graduate Engineer' })).toBeVisible()
+  await expect(page.getByText('Sponsorship offered')).toBeVisible()
+
+  await page.getByRole('link', { name: 'Job analysis' }).click()
+  await expect(page.getByText('Shown in: Shop API')).toBeVisible()
+  await page.goBack()
+
+  await page.getByLabel('Date', { exact: true }).fill('2020-01-01')
+  await page.getByLabel('What to do').fill('Call Sam')
+  await page.getByRole('button', { name: 'Add', exact: true }).click()
+  await expect(page.getByRole('checkbox', { name: /Call Sam/ })).toBeVisible()
+
+  await page.getByRole('navigation').getByRole('link', { name: 'Applications' }).click()
+  const card = page.getByRole('article').filter({ hasText: 'Graduate Engineer' })
+  await card.dragTo(page.getByRole('region', { name: 'Applied' }))
+  await expect(page.getByRole('region', { name: 'Applied' }).getByRole('article')).toHaveCount(1)
+  await page.getByRole('combobox', { name: 'Stage of Graduate Engineer' }).click()
+  await page.getByRole('option', { name: 'Interview' }).click()
+  await expect(page.getByRole('region', { name: 'Interview' }).getByRole('article')).toHaveCount(1)
+  await page.reload()
+  await expect(page.getByRole('region', { name: 'Interview' }).getByRole('article')).toHaveCount(1)
+
+  await page.getByRole('link', { name: 'Overview' }).click()
+  await expect(page.getByText('Call Sam')).toBeVisible()
+  await expect(page.getByRole('link', { name: /Interviews 1/ })).toBeVisible()
+  expect(errors).toEqual([])
+})
+
+test('upload a CV, fill the profile from it, and approve a tailored CV', async ({ page }) => {
+  await page.goto('/documents')
+  const chooser = page.waitForEvent('filechooser')
+  await page.getByRole('button', { name: 'Upload a CV' }).click()
+  await (await chooser).setFiles('e2e/example-cv.docx')
+  await page.getByRole('link', { name: 'Fill my profile from this CV' }).click()
+  await expect(page.getByText('Filled in from your CV')).toBeVisible()
+  await page.getByRole('button', { name: 'Save profile' }).click()
+  await expect(page.getByText('Filled in from your CV')).toHaveCount(0)
+  await page.reload()
+  await expect(page.getByLabel('Employer', { exact: true }).first()).toHaveValue('Acme Ltd')
+
+  await page.getByRole('navigation').getByRole('link', { name: 'Applications' }).click()
+  await page.getByText('Graduate Engineer').first().click()
+  await page.getByRole('button', { name: 'Draft a CV' }).click()
+  await expect(page.getByRole('heading', { name: 'CV for Graduate Engineer' })).toBeVisible()
+  await expect(page.getByLabel('Your name')).toHaveValue('Amira Khan')
+  await page.getByRole('button', { name: 'Approve', exact: true }).click()
+  const download = page.waitForEvent('download')
+  await page.getByRole('link', { name: 'PDF' }).click()
+  expect((await download).suggestedFilename()).toBe('Amira Khan - CV - Example Ltd.pdf')
+})
+
+test('agents prepare an application in the background and leave drafts', async ({ page }) => {
+  await page.goto('/applications')
+  await page.getByText('Graduate Engineer').first().click()
+  await page.getByRole('button', { name: 'Prepare both in the background' }).click()
+  await page.getByRole('link', { name: 'Automation Centre' }).click()
+  const run = page.getByRole('button', { name: /Prepare Graduate Engineer at Example Ltd/ })
+  await expect(run).toContainText('2 drafts ready for you to check', { timeout: 15_000 })
+  await run.click()
+  await expect(page.getByText('Application Preparation Agent').first()).toBeVisible()
+  await page.getByRole('link', { name: 'Open letter draft' }).click()
+  await expect(page.getByRole('heading', { name: 'Cover letter for Graduate Engineer' })).toBeVisible()
+
+  await page.getByRole('link', { name: 'Automation Centre' }).click()
+  await page.getByRole('switch', { name: 'Run Morning search on schedule' }).click()
+  await expect(page.getByText(/Next: \d/)).toBeVisible()
+  await page.getByRole('button', { name: 'Pause automation' }).click()
+  await expect(page.getByText('Automation is paused')).toBeVisible()
+})
+
+test('ask the assistant, practise an interview, and read an email', async ({ page }) => {
+  await page.goto('/assistant')
+  await page.getByLabel('Your question').fill('mark the Example Ltd job as rejected')
+  await page.getByRole('button', { name: 'Send' }).click()
+  await page.getByRole('button', { name: 'Move to rejected' }).click()
+  await expect(page.getByText('Moved to rejected.')).toBeVisible()
+  await page.getByLabel('Your question').fill('move it to applied')
+  await page.keyboard.press('Enter')
+  await page.getByRole('button', { name: 'Move to applied' }).click()
+  await expect(page.getByText('Moved to applied.')).toBeVisible()
+
+  const menu = page.getByRole('navigation', { name: 'Main' })
+  await menu.getByRole('link', { name: 'Applications' }).click()
+  await page.getByRole('button', { name: 'Read an email' }).click()
+  await page.getByLabel(/Email, with its subject/).fill('Subject: Graduate Engineer at Example\nWe would like to invite you to a video interview on 14 January 2030 at 2pm.')
+  await page.getByRole('button', { name: 'Read it' }).click()
+  await page.getByRole('button', { name: 'Move to Interview' }).click()
+  await expect(page.getByRole('region', { name: 'Interview' }).getByText('Interview 14 Jan 2030')).toBeVisible()
+
+  await page.getByText('Graduate Engineer').first().click()
+  await page.getByRole('link', { name: 'Practise interview' }).click()
+  await page.getByRole('button', { name: 'Start', exact: true }).click()
+  await page.getByLabel('Your answer').fill('I built it because orders were failing, and in the end it saved 3 hours a week.')
+  await page.getByRole('button', { name: 'Get feedback' }).click()
+  await expect(page.getByText('out of 5', { exact: true })).toBeVisible()
+
+  await menu.getByRole('link', { name: 'Analytics' }).click()
+  await expect(page.getByRole('heading', { name: 'How far applications got' })).toBeVisible()
+})
+
+test('every page fits a phone and is reachable from the menu', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.goto('/')
+  for (const name of ['Discover Jobs', 'Recommended Jobs', 'Saved Jobs', 'Applications', 'AI Assistant', 'My Profile', 'CV & Documents', 'Skill Gaps', 'Interview Preparation', 'Analytics', 'Automation Centre', 'Settings']) {
+    await page.getByRole('button', { name: 'Open menu' }).click()
+    await page.getByRole('link', { name, exact: true }).click()
+    await expect(page.getByRole('heading', { name, level: 1 })).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
+  }
+})
+
+test('the setup guide leads from companies to a search, and Settings makes a backup', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Monzo' }).click()
+  await page.getByRole('button', { name: 'Graphcore' }).click()
+  await page.getByRole('button', { name: 'Use 2 companies' }).click()
+  await expect(page.getByRole('button', { name: 'Search now' })).toBeVisible()
+
+  await page.goto('/settings')
+  await page.getByRole('button', { name: 'Back up now' }).click()
+  await expect(page.getByText(/Made by you/)).toBeVisible()
+  const download = page.waitForEvent('download')
+  await page.getByRole('link', { name: /Download the backup/ }).first().click()
+  expect((await download).suggestedFilename()).toMatch(/^jobhunt-manual-.*\.zip$/)
+})

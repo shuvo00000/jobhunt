@@ -1,0 +1,572 @@
+[
+  {
+    "text": "We cannot sponsor visas.",
+    "expected": "refuses",
+    "batch": 1
+  },
+  {
+    "text": "We are unable to offer visa sponsorship for this role.",
+    "expected": "refuses",
+    "batch": 1
+  },
+  {
+    "text": "We do not offer visa sponsorship at this time.",
+    "expected": "refuses",
+    "batch": 1
+  },
+  {
+    "text": "Unfortunately we can't provide sponsorship.",
+    "expected": "refuses",
+    "batch": 1
+  },
+  {
+    "text": "No visa sponsorship.",
+    "expected": "refuses",
+    "batch": 1
+  },
+  {
+    "text": "Visa sponsorship: No",
+    "expected": "refuses",
+    "batch": 1
+  },
+  {
+    "text": "Sponsorship is not available for this position.",
+    "expected": "refuses",
+    "batch": 1
+  },
+  {
+    "text": "Applicants must be able to work in the UK without sponsorship.",
+    "expected": "refuses",
+    "batch": 1
+  },
+  {
+    "text": "We are not able to sponsor work permits.",
+    "expected": "refuses",
+    "batch": 1
+  },
+  {
+    "text": "The company does not currently hold a licence to sponsor overseas workers.",
+    "expected": "refuses",
+    "batch": 1
+  },
+  {
+    "text": "Please note this role is not eligible for visa sponsorship.",
+    "expected": "refuses",
+    "batch": 1
+  },
+  {
+    "text": "You must be a British citizen to apply.",
+    "expected": "refuses",
+    "batch": 1
+  },
+  {
+    "text": "This role is open to UK nationals only.",
+    "expected": "refuses",
+    "batch": 1
+  },
+  {
+    "text": "We won\u2019t be able to sponsor candidates for this role.",
+    "expected": "refuses",
+    "batch": 1
+  },
+  {
+    "text": "Candidates must have the right to work in the UK, as we are unable to sponsor.",
+    "expected": "refuses",
+    "batch": 1
+  },
+  {
+    "text": "Sorry, sponsorship isn't something we can offer.",
+    "expected": "refuses",
+    "batch": 1
+  },
+  {
+    "text": "We will not consider applicants who require sponsorship.",
+    "expected": "refuses",
+    "batch": 1
+  },
+  {
+    "text": "We sponsor Skilled Worker visas.",
+    "expected": "offers",
+    "batch": 1
+  },
+  {
+    "text": "We can offer visa sponsorship for the right candidate.",
+    "expected": "offers",
+    "batch": 1
+  },
+  {
+    "text": "Visa sponsorship is available.",
+    "expected": "offers",
+    "batch": 1
+  },
+  {
+    "text": "Relocation support and visa sponsorship where applicable",
+    "expected": "offers",
+    "batch": 1
+  },
+  {
+    "text": "Benefits\nPension\nVisa sponsorship\nCycle to work",
+    "expected": "offers",
+    "batch": 1
+  },
+  {
+    "text": "We're happy to sponsor visas for strong candidates.",
+    "expected": "offers",
+    "batch": 1
+  },
+  {
+    "text": "Don't worry if you need a visa, we can sponsor you.",
+    "expected": "offers",
+    "batch": 1
+  },
+  {
+    "text": "If you do not have the right to work, we can sponsor your visa.",
+    "expected": "offers",
+    "batch": 1
+  },
+  {
+    "text": "Visa sponsorship: Yes",
+    "expected": "offers",
+    "batch": 1
+  },
+  {
+    "text": "Sponsorship may be available for exceptional applicants.",
+    "expected": "offers",
+    "batch": 1
+  },
+  {
+    "text": "We provide visa sponsorship and a relocation budget.",
+    "expected": "offers",
+    "batch": 1
+  },
+  {
+    "text": "You will work in Python and SQL.",
+    "expected": "unclear",
+    "batch": 1
+  },
+  {
+    "text": "You must have the right to work in the UK.",
+    "expected": "unclear",
+    "batch": 1
+  },
+  {
+    "text": "Will you now or in the future require visa sponsorship?",
+    "expected": "unclear",
+    "batch": 1
+  },
+  {
+    "text": "We are proud to sponsor the London Marathon.",
+    "expected": "unclear",
+    "batch": 1
+  },
+  {
+    "text": "We sponsor your professional exams, including ACA.",
+    "expected": "unclear",
+    "batch": 1
+  },
+  {
+    "text": "Please tell us if you need visa sponsorship.",
+    "expected": "unclear",
+    "batch": 1
+  },
+  {
+    "text": "You will report to the executive sponsor of the programme.",
+    "expected": "unclear",
+    "batch": 1
+  },
+  {
+    "text": "You must be a UK citizen or have the right to work in the UK.",
+    "expected": "unclear",
+    "batch": 1
+  },
+  {
+    "text": "We offer sponsorship for professional qualifications.",
+    "expected": "unclear",
+    "batch": 1
+  },
+  {
+    "text": "It is not a problem if you need sponsorship.",
+    "expected": "unclear",
+    "batch": 1
+  },
+  {
+    "text": "Applicants must have unrestricted right to work in the UK.",
+    "expected": "doubtful",
+    "batch": 1
+  },
+  {
+    "text": "Candidates need permanent right to work in the UK.",
+    "expected": "doubtful",
+    "batch": 1
+  },
+  {
+    "text": "We sponsor visas for senior roles. Unfortunately we cannot sponsor this graduate role.",
+    "expected": "doubtful",
+    "batch": 1
+  },
+  {
+    "text": "At present we do not have the ability to provide sponsorship for work visas.",
+    "expected": "refuses",
+    "batch": 2
+  },
+  {
+    "text": "Regrettably, this position does not come with visa sponsorship.",
+    "expected": "refuses",
+    "batch": 2
+  },
+  {
+    "text": "We have no plans to sponsor visas for this vacancy.",
+    "expected": "refuses",
+    "batch": 2
+  },
+  {
+    "text": "This employer does not have a sponsor licence.",
+    "expected": "refuses",
+    "batch": 2
+  },
+  {
+    "text": "Right to work in the UK is essential (no sponsorship offered).",
+    "expected": "refuses",
+    "batch": 2
+  },
+  {
+    "text": "Visa sponsorship is unfortunately not something we are able to provide.",
+    "expected": "refuses",
+    "batch": 2
+  },
+  {
+    "text": "Applications requiring sponsorship will be rejected.",
+    "expected": "refuses",
+    "batch": 2
+  },
+  {
+    "text": "Only candidates who already hold the right to work and do not need sponsorship will be considered.",
+    "expected": "refuses",
+    "batch": 2
+  },
+  {
+    "text": "Sponsorship cannot be provided.",
+    "expected": "refuses",
+    "batch": 2
+  },
+  {
+    "text": "We regret that we don't offer sponsorship, now or in the future.",
+    "expected": "refuses",
+    "batch": 2
+  },
+  {
+    "text": "This vacancy does not meet the criteria for Skilled Worker sponsorship.",
+    "expected": "refuses",
+    "batch": 2
+  },
+  {
+    "text": "Tier 2 sponsorship is not offered.",
+    "expected": "refuses",
+    "batch": 2
+  },
+  {
+    "text": "Due to the nature of the work, applicants must be sole British nationals.",
+    "expected": "refuses",
+    "batch": 2
+  },
+  {
+    "text": "You must hold a British passport.",
+    "expected": "refuses",
+    "batch": 2
+  },
+  {
+    "text": "Please do not apply if you need visa sponsorship.",
+    "expected": "refuses",
+    "batch": 2
+  },
+  {
+    "text": "Non-sponsored candidates only.",
+    "expected": "refuses",
+    "batch": 2
+  },
+  {
+    "text": "We are a licensed sponsor and can issue Certificates of Sponsorship.",
+    "expected": "offers",
+    "batch": 2
+  },
+  {
+    "text": "As an approved sponsor, we welcome applicants who need a Skilled Worker visa.",
+    "expected": "offers",
+    "batch": 2
+  },
+  {
+    "text": "We'll support your visa application and cover the fees.",
+    "expected": "offers",
+    "batch": 2
+  },
+  {
+    "text": "Open to candidates needing sponsorship.",
+    "expected": "offers",
+    "batch": 2
+  },
+  {
+    "text": "We are able to provide sponsorship under the Skilled Worker route.",
+    "expected": "offers",
+    "batch": 2
+  },
+  {
+    "text": "Skilled Worker visa sponsorship offered to successful applicants.",
+    "expected": "offers",
+    "batch": 2
+  },
+  {
+    "text": "If you need sponsorship, we've got you covered: we sponsor visas.",
+    "expected": "offers",
+    "batch": 2
+  },
+  {
+    "text": "Sponsorship: this role qualifies for a Skilled Worker visa and we will sponsor it.",
+    "expected": "offers",
+    "batch": 2
+  },
+  {
+    "text": "We consider sponsorship on a case by case basis.",
+    "expected": "offers",
+    "batch": 2
+  },
+  {
+    "text": "Our graduates get full visa support, including sponsorship.",
+    "expected": "offers",
+    "batch": 2
+  },
+  {
+    "text": "Applicants will be asked whether they need sponsorship.",
+    "expected": "unclear",
+    "batch": 2
+  },
+  {
+    "text": "Experience working with sponsors and stakeholders is useful.",
+    "expected": "unclear",
+    "batch": 2
+  },
+  {
+    "text": "We do not discriminate on any grounds, and sponsor local charities.",
+    "expected": "unclear",
+    "batch": 2
+  },
+  {
+    "text": "The club has a shirt sponsorship deal with a major bank.",
+    "expected": "unclear",
+    "batch": 2
+  },
+  {
+    "text": "You will not be managing sponsorship deals.",
+    "expected": "unclear",
+    "batch": 2
+  },
+  {
+    "text": "Your visa status will not affect your application.",
+    "expected": "unclear",
+    "batch": 2
+  },
+  {
+    "text": "Proof of right to work will be requested at offer stage.",
+    "expected": "unclear",
+    "batch": 2
+  },
+  {
+    "text": "You will have an executive sponsor and a mentor.",
+    "expected": "unclear",
+    "batch": 2
+  },
+  {
+    "text": "Do you have the right to work in the UK without sponsorship? Yes/No",
+    "expected": "unclear",
+    "batch": 2
+  },
+  {
+    "text": "Security: you must have lived in the UK for five years.",
+    "expected": "unclear",
+    "batch": 2
+  },
+  {
+    "text": "Sponsorship may be possible but is not guaranteed.",
+    "expected": "unclear",
+    "batch": 2
+  },
+  {
+    "text": "Candidates should have indefinite leave to remain or citizenship.",
+    "expected": "doubtful",
+    "batch": 2
+  },
+  {
+    "text": "We can sponsor existing visa holders only, and cannot sponsor new applicants from overseas.",
+    "expected": "doubtful",
+    "batch": 2
+  },
+  {
+    "text": "Unfortunately, visa sponsorship cannot be offered for this graduate scheme.",
+    "expected": "refuses",
+    "batch": 3
+  },
+  {
+    "text": "Applicants need an existing right to work, since sponsorship is not provided.",
+    "expected": "refuses",
+    "batch": 3
+  },
+  {
+    "text": "Our client is unable to consider candidates needing sponsorship.",
+    "expected": "refuses",
+    "batch": 3
+  },
+  {
+    "text": "We're not currently in a position to offer Skilled Worker sponsorship.",
+    "expected": "refuses",
+    "batch": 3
+  },
+  {
+    "text": "There is no sponsorship available with this job.",
+    "expected": "refuses",
+    "batch": 3
+  },
+  {
+    "text": "Candidates must not require visa sponsorship.",
+    "expected": "refuses",
+    "batch": 3
+  },
+  {
+    "text": "You must already be eligible to work in the UK as we do not have a sponsorship licence.",
+    "expected": "refuses",
+    "batch": 3
+  },
+  {
+    "text": "Must be a UK national due to customer requirements.",
+    "expected": "refuses",
+    "batch": 3
+  },
+  {
+    "text": "This role does not offer sponsorship; please check your eligibility first.",
+    "expected": "refuses",
+    "batch": 3
+  },
+  {
+    "text": "Sponsorship will not be considered.",
+    "expected": "refuses",
+    "batch": 3
+  },
+  {
+    "text": "The business isn't able to support visa sponsorship.",
+    "expected": "refuses",
+    "batch": 3
+  },
+  {
+    "text": "*Sponsorship not available*",
+    "expected": "refuses",
+    "batch": 3
+  },
+  {
+    "text": "Work visas are not supported for this role.",
+    "expected": "refuses",
+    "batch": 3
+  },
+  {
+    "text": "We only accept applications from people with full UK working rights and no need for sponsorship.",
+    "expected": "refuses",
+    "batch": 3
+  },
+  {
+    "text": "We hold a sponsor licence and welcome international graduates.",
+    "expected": "offers",
+    "batch": 3
+  },
+  {
+    "text": "We're able to sponsor Skilled Worker visas for this role.",
+    "expected": "offers",
+    "batch": 3
+  },
+  {
+    "text": "Sponsorship is available for this scheme.",
+    "expected": "offers",
+    "batch": 3
+  },
+  {
+    "text": "International applicants welcome, with visa sponsorship provided.",
+    "expected": "offers",
+    "batch": 3
+  },
+  {
+    "text": "We will sponsor your visa from day one.",
+    "expected": "offers",
+    "batch": 3
+  },
+  {
+    "text": "Perks: private healthcare, visa sponsorship, 28 days of holiday",
+    "expected": "offers",
+    "batch": 3
+  },
+  {
+    "text": "We can help with visa sponsorship if you are the right person.",
+    "expected": "offers",
+    "batch": 3
+  },
+  {
+    "text": "The firm sponsors graduates for a Skilled Worker visa.",
+    "expected": "offers",
+    "batch": 3
+  },
+  {
+    "text": "Will you require sponsorship to work in the UK?",
+    "expected": "unclear",
+    "batch": 3
+  },
+  {
+    "text": "Build tools that help visa applicants track their case.",
+    "expected": "unclear",
+    "batch": 3
+  },
+  {
+    "text": "You will work closely with the project sponsor.",
+    "expected": "unclear",
+    "batch": 3
+  },
+  {
+    "text": "Please state your visa type and expiry date in your application.",
+    "expected": "unclear",
+    "batch": 3
+  },
+  {
+    "text": "We'll need to see proof of your right to work.",
+    "expected": "unclear",
+    "batch": 3
+  },
+  {
+    "text": "We sponsor hackathons and open source projects.",
+    "expected": "unclear",
+    "batch": 3
+  },
+  {
+    "text": "We do not mind whether you need sponsorship.",
+    "expected": "unclear",
+    "batch": 3
+  },
+  {
+    "text": "Your team will build the sponsorship booking platform for a sports brand.",
+    "expected": "unclear",
+    "batch": 3
+  },
+  {
+    "text": "Equal opportunities: we welcome applicants of any nationality.",
+    "expected": "unclear",
+    "batch": 3
+  },
+  {
+    "text": "You must be based in the UK.",
+    "expected": "unclear",
+    "batch": 3
+  },
+  {
+    "text": "Applicants should have settled status or be a British citizen.",
+    "expected": "doubtful",
+    "batch": 3
+  },
+  {
+    "text": "Some roles qualify for sponsorship, though this one may not.",
+    "expected": "doubtful",
+    "batch": 3
+  }
+]

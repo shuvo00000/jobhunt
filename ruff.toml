@@ -1,0 +1,8 @@
+# README promises Python 3.10, so syntax from later versions is an error.
+target-version = "py310"
+line-length = 200
+exclude = [".venv", ".tools", "frontend"]
+
+[lint]
+select = ["E9", "F", "PLE", "B"]
+ignore = ["B008"]  # FastAPI declares parameters this way
