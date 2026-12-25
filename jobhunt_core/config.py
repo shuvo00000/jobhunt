@@ -36,6 +36,7 @@ class Settings:
     body_exclusions: list = field(default_factory=lambda: list(DEFAULT_BODY_EXCLUSIONS))
     greenhouse_boards: list = field(default_factory=list)
     lever_sites: list = field(default_factory=list)
+    sources: list = field(default_factory=list)  # empty means every source that is set up
     board_titles: list = field(default_factory=lambda: list(DEFAULT_BOARD_TITLES))
     board_locations: list = field(default_factory=lambda: ["London", "United Kingdom", "UK"])
 

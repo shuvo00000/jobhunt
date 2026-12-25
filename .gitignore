@@ -14,3 +14,12 @@ run.log
 # Python
 __pycache__/
 .pytest_cache/
+.ruff_cache/
+
+# Web application
+.venv/
+.tools/
+node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/

@@ -20,14 +20,15 @@ def strip_html(value: str | None) -> str:
     if "&lt;" in text:
         text = html.unescape(text)
     text = BLOCK_TAGS.sub("\n", text)
-    text = re.sub(r"<[^>]+>", " ", text)
+    text = re.sub(r"<[^<>]+>", " ", text)
     text = html.unescape(text).replace("\u00a0", " ").replace("\u2019", "'")
     lines = (re.sub(r"\s+", " ", line).strip() for line in text.split("\n"))
     return "\n".join(line for line in lines if line)
 
 
 def sentences(text: str) -> list:
-    parts = re.split(r"(?<=[.!?;])\s+|\n+|\s*[\u2022\u00b7\u25cf]\s*", text)
+    # No \s* around the bullets: every part is stripped below, and it made long runs of spaces very slow.
+    parts = re.split(r"(?<=[.!?;])\s+|\n+|[\u2022\u00b7\u25cf]", text)
     return [part.strip() for part in parts if part and part.strip()]
 
 

@@ -8,7 +8,8 @@ from datetime import datetime, timedelta
 
 from .register import tidy
 
-STATUSES = ("new", "applied", "interview", "offer", "rejected", "archived", "filtered")
+STATUSES = ("new", "shortlisted", "preparing", "applied", "assessment", "interview", "offer", "rejected", "withdrawn",
+            "archived", "filtered")
 
 # Columns added since version 1. An existing jobs.db is upgraded in place.
 NEW_COLUMNS = {

@@ -2,13 +2,86 @@
 
 [![tests](https://github.com/shuvo00000/jobhunt/actions/workflows/tests.yml/badge.svg)](https://github.com/shuvo00000/jobhunt/actions/workflows/tests.yml)
 
-A command line tool that finds UK graduate software jobs and answers the question most job boards leave open: **will this employer sponsor a visa?**
+JobHunt finds UK graduate and early-career technical jobs, and answers the question most job boards leave open: **will this employer sponsor a visa?**
 
-It searches Adzuna, Reed, Greenhouse and Lever, reads what each advert says about sponsorship, checks the employer against the Home Office sponsor register, and writes a daily digest. It then tracks what happens to each application. It uses only the Python standard library, and it never applies to a job for you.
+It searches Adzuna, Reed, Greenhouse and Lever, reads what each advert says about sponsorship, and checks the employer against the Home Office sponsor register. It compares each job with your profile, helps you write the application, and tracks what happens next. There is a web application, and a command line that uses only the Python standard library.
 
-## Try it in one minute
+## The web application
 
-No keys or accounts needed:
+JobHunt runs in your browser, on your own computer, and stores everything there. It uses the same engine and the same `jobs.db` as the command line, so a stage you set in one shows in the other.
+
+| | |
+| --- | --- |
+| **Discover** | Search Greenhouse, Lever, Adzuna and Reed. See why any job was hidden |
+| **Match** | A score out of 100 from plain rules, with the evidence for every point |
+| **Sponsorship** | The deciding sentence, the Home Office register, the confidence and the date |
+| **Applications** | A board or a list, with dates, contacts, notes, follow-ups and a timeline. Paste an employer's email to update the right one |
+| **CV and letters** | Upload your CV to fill in your profile. Draft a CV or letter for one job, and download it as Word or PDF |
+| **Automation** | Seven agents search, check, suggest and draft on a schedule. They ask before they change anything |
+| **Assistant** | Ask "which jobs suit me best?" or "remind me to call Sam on Friday" |
+| **Interviews** | Practice for one job, with feedback on each answer |
+| **Analytics** | What your applications say, which skills to learn next, and what to do this week |
+
+JobHunt never applies for a job, sends an email or contacts anyone.
+
+### Install (Windows)
+
+You need [Python 3.10 or later](https://www.python.org/downloads/) and [Node.js 22 or later](https://nodejs.org/). Then double-click `setup.cmd`, or run it from a terminal:
+
+```
+.\setup.cmd
+```
+
+Double-click `start-jobhunt.cmd` to start it in the background, and open <http://127.0.0.1:8000>. The first page guides you through the rest. To see what it does in a terminal instead, run `.venv\Scripts\python -m backend`.
+
+You can search without any key: pick companies in the setup guide. Adzuna and Reed search everywhere, and need a free key in `.env`.
+
+### Install (Linux and macOS)
+
+```
+python3 -m venv .venv && .venv/bin/pip install -r backend/requirements.txt
+(cd frontend && npm ci && npm run build)
+.venv/bin/python -m backend
+```
+
+### Work on the code
+
+Run these two in separate terminals and open <http://localhost:5173>. The API is described at <http://127.0.0.1:8000/docs>.
+
+```
+.venv\Scripts\python -m backend --reload
+frontend\npmw run dev
+```
+
+### Automation
+
+Seven agents share the work: discovery, sponsorship, analysis, preparation, application management, interviews and strategy. Each has its own short list of tools and cannot use any other. They never apply for a job or send anything. When one wants to shortlist a job or plan a follow-up, it asks on the Automation Centre page, and nothing happens until you answer.
+
+A schedule called "Morning search" is there from the start, switched off. Schedules run while JobHunt is running, with or without a browser open. If the computer was off at the time, the run is done once when JobHunt next starts.
+
+To start JobHunt in the background without a window, double-click `start-jobhunt.cmd`. To have that happen whenever you log in to Windows, press Windows+R, type `shell:startup`, and put a shortcut to `start-jobhunt.cmd` in the folder that opens. Messages go to `data/jobhunt.log`. To stop it, end `pythonw.exe` in Task Manager.
+
+### Backups and problems
+
+One backup is made each day while JobHunt runs, and Settings can make and download more. To put one back, close JobHunt and run `.venv\Scripts\python -m backend.restore data\backups\NAME.zip`. What you had before is kept in `data/backups`. Settings also lists errors that happened, for a bug report.
+
+### AI (optional)
+
+Everything above works without AI except the written review and open questions to the assistant. With a model, drafts can also be reworded, and interview answers get a comment. To turn that on for free, install [Ollama](https://ollama.com) and download a model:
+
+```
+ollama pull llama3.1:8b
+```
+
+That model is 4.6 GB and wants 16 GB of memory. JobHunt finds it by itself, and uses the largest model you have. It runs on your computer and nothing is sent anywhere. On a laptop without a graphics card a review or a letter takes about a minute. If you have Intel integrated graphics, setting `OLLAMA_VULKAN=1` and `OLLAMA_IGPU_ENABLE=1` for Ollama made it a quarter to a third faster here. To use the Anthropic API instead, set `AI_PROVIDER=anthropic` and `ANTHROPIC_API_KEY` in `.env`: each review is a paid request, and your profile (without your name and contact details) and the advert are sent to Anthropic. A key on its own changes nothing in the browser.
+
+**How it is kept honest.** Rules decide what you match and what is missing, and the model only explains. It never changes the match score. When it rewords your CV, each line is compared with the line it came from, and one that adds a word with a meaning of its own is refused. A sentence in a letter is removed if it claims a skill, number or name that is not in your profile, or describes you with the advert's words. You still have to read it: nothing can be downloaded until you approve it. Your uploaded CV is read by rules and never sent to a model.
+
+The server only accepts connections from this computer, because there is no login. An existing `jobs.db` is copied to `data/backups/` before it is upgraded. Set `JOBHUNT_DB` to use a different database file.
+
+## The command line
+
+Try it in one minute, with no keys or accounts:
 
 ```
 git clone https://github.com/shuvo00000/jobhunt.git
@@ -128,6 +201,27 @@ python -m unittest discover -s tests -t .
 ```
 
 The tests run the real command line against fake job boards, so they need no keys and no internet.
+
+The web application is in `backend/` (FastAPI, SQLAlchemy, Alembic) and `frontend/` (React, TypeScript, Vite, Tailwind, shadcn/ui).
+
+```
+.venv\Scripts\python -m pip install -r backend\requirements-dev.txt
+.venv\Scripts\python -m pytest backend
+.venv\Scripts\python -m ruff check .
+frontend\npmw run test
+frontend\npmw run e2e
+```
+
+The end-to-end tests use the built interface, a temporary database, and the copy of Edge that comes with Windows. They also check every page for accessibility problems.
+
+| Document | About |
+| --- | --- |
+| [ASSESSMENT.md](docs/ASSESSMENT.md) | The structure, and what the project was before |
+| [DEVLOG.md](docs/DEVLOG.md) | What was done in each phase, why, and what testing found |
+| [SECURITY.md](docs/SECURITY.md) | What is protected and what is not |
+| [DEPLOYMENT.md](docs/DEPLOYMENT.md) | Updating, moving, and what a server would need |
+| [MULTI_USER.md](docs/MULTI_USER.md) | The plan for more than one user |
+| [EMAIL.md](docs/EMAIL.md) | Reading emails, and how Gmail could be added |
 
 ## Limits
 

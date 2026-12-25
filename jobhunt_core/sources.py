@@ -18,6 +18,7 @@ from .net import RequestFailed, request_json
 from .text import iso_date, strip_html
 
 MAX_PAGES = 2
+MAX_ADVERT = 100_000  # characters. Real adverts are far shorter
 
 
 def make_job(source: str, ident, **fields) -> dict:
@@ -29,6 +30,7 @@ def make_job(source: str, ident, **fields) -> dict:
     job.update({key: value for key, value in fields.items() if value is not None})
     for key in ("title", "company", "location"):
         job[key] = re.sub(r"\s+", " ", strip_html(job[key]))
+    job["description"] = job["description"][:MAX_ADVERT]
     return job
 
 
@@ -150,12 +152,16 @@ def load_demo(path: Path) -> list:
 def fetch_all(settings: Settings) -> tuple:
     """Return (jobs, problems). One broken source must not stop the others."""
     tasks = []
-    if env("ADZUNA_APP_ID") and env("ADZUNA_APP_KEY"):
+
+    def wanted(source: str) -> bool:
+        return not settings.sources or source in settings.sources
+
+    if wanted("adzuna") and env("ADZUNA_APP_ID") and env("ADZUNA_APP_KEY"):
         tasks += [(f"Adzuna '{term}'", fetch_adzuna, term) for term in settings.terms]
-    if env("REED_API_KEY"):
+    if wanted("reed") and env("REED_API_KEY"):
         tasks += [(f"Reed '{term}'", fetch_reed, term) for term in settings.terms]
-    tasks += [(f"Greenhouse {board}", fetch_greenhouse, board) for board in settings.greenhouse_boards]
-    tasks += [(f"Lever {site}", fetch_lever, site) for site in settings.lever_sites]
+    tasks += [(f"Greenhouse {board}", fetch_greenhouse, board) for board in settings.greenhouse_boards if wanted("greenhouse")]
+    tasks += [(f"Lever {site}", fetch_lever, site) for site in settings.lever_sites if wanted("lever")]
     if not tasks:
         raise ValueError("no job sources are set up. Add Adzuna or Reed keys to .env, or try --demo")
 
