@@ -1,133 +1,138 @@
 # Jobhunt
 
-A personal, dependency-free job-search assistant for UK graduate and junior software roles. It finds adverts, filters mismatches, saves a history, optionally scores roles with Anthropic, and writes a daily Markdown digest.
+[![tests](https://github.com/shuvo00000/jobhunt/actions/workflows/tests.yml/badge.svg)](https://github.com/shuvo00000/jobhunt/actions/workflows/tests.yml)
 
-It does **not** apply to jobs, submit forms, or email anyone unless you explicitly invoke `--email` after configuring SMTP.
+A command line tool that finds UK graduate software jobs and answers the question most job boards leave open: **will this employer sponsor a visa?**
 
-## What it includes
+It searches Adzuna, Reed, Greenhouse and Lever, reads what each advert says about sponsorship, checks the employer against the Home Office sponsor register, and writes a daily digest. It then tracks what happens to each application. It uses only the Python standard library, and it never applies to a job for you.
 
-- Adzuna and Reed searches for UK jobs
-- Optional Greenhouse and Lever public-board fetchers
-- Rule-based filtering for seniority, security clearance, sponsorship, and experience requirements
-- SQLite storage so previously seen adverts are not repeated
-- Optional Anthropic scoring and truthful cover-letter drafts
-- Application status tracking and reports
-- Optional SMTP delivery of the digest
-- Windows and Linux scheduling instructions
-- No third-party Python packages
+## Try it in one minute
 
-## Requirements
+No keys or accounts needed:
 
-- Python 3.9 or later
-- An Adzuna key, a Reed key, or public Greenhouse/Lever board identifiers for live searches
-- An Anthropic key only for AI scoring and cover-letter drafts
+```
+git clone https://github.com/shuvo00000/jobhunt.git
+cd jobhunt
+python jobhunt.py --demo
+```
 
-## First run
+Open `digests/demo.md`. Each job looks like this:
 
-1. Install Python, then confirm it is available:
+```
+### Graduate Software Engineer at Northbank Technology (not scored)
 
-   ```powershell
-   py --version
-   ```
+- London, EC2 | posted 2026-09-10 | demo
+- Sponsorship: offered. "We sponsor Skilled Worker visas for the right candidates."
+- Sponsor register: listed as Northbank Technology Limited.
+```
 
-2. Copy the environment template and add credentials:
+## The problem it solves
 
-   ```powershell
-   Copy-Item .env.example .env
-   ```
+Version 1 hid adverts containing three phrases, such as "unable to sponsor". Everything else looked fine in the digest. That failed silently in two ways:
 
-3. Replace the template in `profile.md` with your accurate background. Do not exaggerate: it is used as AI context.
+1. **Wording.** "We cannot sponsor visas" was not one of the three phrases, so those jobs were shown as if they were fine.
+2. **Missing text.** Adzuna only returns the start of each advert. A filter that finds nothing in half an advert has proved nothing.
 
-4. Confirm the pipeline without sending network requests or using AI:
+Version 2 changes the approach:
 
-   ```powershell
-   py jobhunt.py --demo --no-llm
-   ```
+- An advert is labelled **offers**, **refuses**, **doubtful** or **unclear**, with the sentence that decided it.
+- Silence is reported as "not mentioned", never as a pass.
+- For Reed, the full advert is fetched before deciding. For Adzuna, the digest says the text is cut short.
+- The employer is looked up on the [register of licensed sponsors](https://www.gov.uk/government/publications/register-of-licensed-sponsors-workers), because an employer with no licence cannot sponsor anyone.
+- Hidden jobs are listed at the end of the digest with the reason, so a rule that is too strict gets noticed.
 
-   On Linux/macOS use `python3` in place of `py`.
+### Does it work?
 
-5. Run a live, unscored search:
+`evals/sponsorship_cases.json` holds 114 labelled snippets of advert wording. They were written in three batches, and the rules were adjusted after each one. The fair test is the last batch, scored **before** the rules had been adjusted to it:
 
-   ```powershell
-   py jobhunt.py --no-llm
-   ```
+| Third batch, first try (34 cases) | Version 1 | Version 2 |
+| --- | --- | --- |
+| Correct label | 11 | 26 |
+| Refusals caught | 1 of 14 | 12 of 14 |
+| Offers recognised | 0 of 8 | 5 of 8 |
+| Jobs hidden by mistake | 0 | 1 |
 
-6. Once that works, remove `--no-llm` to score up to 20 roles with Anthropic.
+After adjusting to all three batches it scores 109 of 114, and the tests stop that from slipping. Expect new wording to score closer to the table. The snippets are written to resemble adverts, not copied from them, so real adverts are the next thing to add.
+
+```
+python evals/run_eval.py --misses
+```
+
+## Setup
+
+You need Python 3.9 or later. On Windows, use `py` in place of `python`.
+
+1. Copy `.env.example` to `.env` and add at least one source:
+
+   | Source | Setting | What you get |
+   | --- | --- | --- |
+   | [Adzuna](https://developer.adzuna.com/) | `ADZUNA_APP_ID`, `ADZUNA_APP_KEY` | Wide UK search, start of each advert only |
+   | [Reed](https://www.reed.co.uk/developers/jobseeker) | `REED_API_KEY` | UK search, full adverts |
+   | Greenhouse | `GREENHOUSE_BOARDS=monzo` | One company's board, no key needed |
+   | Lever | `LEVER_SITES=name` | One company's board, no key needed |
+
+2. Run a search without AI: `python jobhunt.py --no-llm`
+3. For AI scoring, copy `profile.example.md` to `profile.md`, describe yourself honestly, add `ANTHROPIC_API_KEY`, and run `python jobhunt.py`.
+
+The sponsor register (about 10 MB) is downloaded on the first run and refreshed weekly.
 
 ## Daily use
 
-```powershell
-# Search, filter, score, and write digests/YYYY-MM-DD.md
-py jobhunt.py
+```
+python jobhunt.py                              search, filter, score, write today's digest
+python jobhunt.py --email                      the same, and email the digest
 
-# Mark a saved application. Use the full UID listed in the digest or database.
-py jobhunt.py --applied adzuna:123456
+python jobhunt.py --list                       new jobs
+python jobhunt.py --list filtered              hidden jobs and why
+python jobhunt.py --show 123456                one job in full
+python jobhunt.py --applied 123456             mark it as applied
+python jobhunt.py --set-status 123456 interview
+python jobhunt.py --note 123456 "Call on Tuesday with Sam"
+python jobhunt.py --report                     totals, interview rate, overdue replies
 
-# Update other states: new, applied, interview, rejected, offer, archived
-py jobhunt.py --set-status adzuna:123456 interview
-
-# View totals by application status
-py jobhunt.py --report
-
-# Create a draft for a tracked role. Review and personalize it before using it.
-py jobhunt.py --draft adzuna:123456
-
-# Send the current digest only when SMTP is configured in .env
-py jobhunt.py --email
+python jobhunt.py --check-company "Monzo"      look up any employer
+python jobhunt.py --draft 123456               draft a cover letter
 ```
 
-`--limit N` caps the number of new jobs sent to the AI in a run. It does not discard the other roles; they remain in the digest as unscored.
+A job's UID looks like `reed:123456`. Any part of it that is unique will do.
 
-## Configure sources
+## Settings
 
-Add one or more of these to `.env`:
+All of these go in `.env`. The full list is in `.env.example`.
 
-| Source | Required setting | Notes |
+| Setting | Default | Meaning |
 | --- | --- | --- |
-| Adzuna | `ADZUNA_APP_ID`, `ADZUNA_APP_KEY` | UK aggregate search |
-| Reed | `REED_API_KEY` | UK aggregate search |
-| Greenhouse | `GREENHOUSE_BOARDS=company1,company2` | Public boards only; each value is a board token |
-| Lever | `LEVER_SITES=company1,company2` | Public boards only; each value is a site name |
+| `SEARCH_TERMS` | four graduate and junior searches | Comma separated |
+| `LOCATION`, `DISTANCE_MILES` | London, 25 | Search area |
+| `MAX_DAYS_OLD` | 7 | Ignore older adverts on Adzuna and Reed |
+| `NEED_SPONSORSHIP` | yes | Set to `no` to stop hiding and labelling by sponsorship |
+| `MAX_YEARS_EXPERIENCE` | 4 | Hide adverts asking for more than this |
+| `FOLLOW_UP_DAYS` | 14 | Remind you about applications with no reply |
 
-Greenhouse and Lever board names are employer-specific. Add companies you want to follow; the tool does not guess them.
+## Run it every morning
 
-## Filters and privacy
+**Windows:** open Task Scheduler and choose Create Basic Task, then Daily. For the program, use the full path to `py.exe`. For the arguments, use `jobhunt.py`. For "Start in", use this folder.
 
-The defaults target London-based graduate and junior positions. Adjust `SEARCH_TERMS`, `LOCATION`, `DISTANCE_MILES`, and `MAX_DAYS_OLD` in `.env` as needed. For more precise exclusions, edit the two default lists near the top of `jobhunt.py`.
+**Linux and macOS:**
 
-Do not commit `.env`, `jobs.db`, `digests/`, or `cover_letters/`; `.gitignore` already excludes them. Use an email-provider app password for SMTP.
-
-## Scheduling
-
-### Windows Task Scheduler
-
-1. Open **Task Scheduler** and choose **Create Basic Task**.
-2. Name it `Jobhunt daily`; choose **Daily**, then set a morning time.
-3. Choose **Start a program**.
-4. Program/script: the full path to `py.exe` (or `python.exe`).
-5. Add arguments: `jobhunt.py`.
-6. Start in: the full path of this project folder.
-7. Open the task's properties and choose “Run whether user is logged on or not” only if you are comfortable storing the required Windows credential. Otherwise, leave the normal interactive setting.
-
-First run the command manually to make sure it works. You can change the Trigger to weekdays in the task's advanced settings.
-
-### Linux/macOS cron
-
-```cron
-0 8 * * 1-5 cd /absolute/path/to/jobhunt && /usr/bin/python3 jobhunt.py >> run.log 2>&1
+```
+0 8 * * 1-5 cd /path/to/jobhunt && python3 jobhunt.py >> run.log 2>&1
 ```
 
-## Tests
+## How the code is organised
 
-The included tests use Python's built-in `unittest`:
+`jobhunt.py` is the command line. Each file in `jobhunt_core/` does one job: `sources`, `rules`, `register`, `storage`, `ai`, `digest`, plus the helpers `net`, `text` and `config`. [docs/WALKTHROUGH.md](docs/WALKTHROUGH.md) follows one advert through all of them.
 
-```powershell
-py -m unittest discover -s tests -v
+```
+python -m unittest discover -s tests -t .
 ```
 
-## Limitations
+The tests run the real command line against fake job boards, so they need no keys and no internet.
 
-- Aggregator results can overlap; the database deduplicates by source ID, not by matching two differently sourced postings.
-- A rule filter cannot reliably infer every sponsorship or clearance condition. Review the advert before applying.
-- AI scores and cover-letter drafts are suggestions, not evidence that you qualify.
-- API availability and terms are controlled by the providers and may change.
+## Limits
+
+- The rules read wording, not intent. Read the advert before you apply, and before you give up on it.
+- "Not found" on the register can mean the employer is listed under its legal name. "Licensed" does not mean this particular role will be sponsored.
+- A recruiter's own licence says nothing about the employer it is hiring for, so recruiters are flagged. The check is based on the company name, so it will miss some.
+- With scoring on, your `profile.md` and the advert text are sent to Anthropic. Without a key, nothing about you leaves your computer.
+- AI scores and drafts are suggestions. Check every claim in a draft before you send it.
