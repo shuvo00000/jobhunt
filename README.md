@@ -1,4 +1,6 @@
-# Jobhunt
+# JobHunt
+
+![JobHunt: UK graduate jobs, with sponsorship checked](docs/images/banner.png)
 
 [![tests](https://github.com/shuvo00000/jobhunt/actions/workflows/tests.yml/badge.svg)](https://github.com/shuvo00000/jobhunt/actions/workflows/tests.yml)
 
@@ -23,6 +25,19 @@ JobHunt runs in your browser, on your own computer, and stores everything there.
 | **Analytics** | What your applications say, which skills to learn next, and what to do this week |
 
 JobHunt never applies for a job, sends an email or contacts anyone.
+
+![A job with its match score, the evidence for each part, and an AI review](docs/images/job.png)
+
+| | |
+| --- | --- |
+| ![The overview, with suggestions waiting for an answer](docs/images/overview.png) | ![The application board](docs/images/applications.png) |
+| **Overview.** What is new, what is due, and what the agents suggest | **Applications.** Drag a card, and every move is recorded |
+| ![The Automation Centre](docs/images/automation.png) | ![Feedback on an interview answer](docs/images/interview.png) |
+| **Automation.** Agents work on a schedule and ask before they change anything | **Interview practice.** Feedback on what you covered and what you left out |
+| ![The assistant](docs/images/assistant.png) | ![Analytics](docs/images/analytics.png) |
+| **Assistant.** Answers come from your own data | **Analytics.** How far applications got, and what to do this week |
+
+<sub>The person, the companies and the jobs in these pictures are invented.</sub>
 
 ### Install (Windows)
 
@@ -230,3 +245,7 @@ The end-to-end tests use the built interface, a temporary database, and the copy
 - A recruiter's own licence says nothing about the employer it is hiring for, so recruiters are flagged. The check is based on the company name, so it will miss some.
 - With scoring on, your `profile.md` and the advert text are sent to Anthropic. Without a key, nothing about you leaves your computer.
 - AI scores and drafts are suggestions. Check every claim in a draft before you send it.
+
+## How this was built
+
+I started this to find graduate jobs that sponsor visas. I tested it, found problems and decided what to change. Much of the code was written with Claude Code.

@@ -1,5 +1,11 @@
 # Development log
 
+## 2026-12-25: After the first release
+
+- The README has a banner and pictures. The person, the companies and the jobs in them are invented.
+- Taking the pictures showed an AI review that said "Your experience with Docker and AWS" about a profile with only Docker. Every skill in such a sentence now counts as a claim about the person, unless it stands in the part about the employer's need. A sentence that claims too much is replaced by a plain one.
+- Emails from test companies, such as "invites you to an assessment", are recognised.
+
 ## 2026-12-25: Phase 6
 
 **Done**
@@ -26,11 +32,13 @@
 - The installer failed on a fresh copy, because `npmw.cmd` left the caller in another folder.
 - Four accessibility problems, among them charts that took the keyboard focus while hidden from screen readers.
 
+**Tests on GitHub** pass on Windows and Linux, with Python 3.10 and 3.13. The installer, the interface and the end-to-end tests run on Windows only.
+
 **Measured** with 3,100 jobs and 500 applications: every page answers in under 0.4 seconds once adverts are read, which happens in the background after the start.
 
 **Known limits**
 
-- The continuous integration file was changed and has not run yet, because nothing has been pushed. Linux and macOS have not been tried.
+- macOS has not been tried.
 - Adzuna, Reed and Anthropic have never been used with real keys here.
 
 ## 2026-12-25: Phase 5
